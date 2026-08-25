@@ -1,0 +1,7 @@
+build/
+tools/
+results/runs/
+__pycache__/
+*.pyc
+*.vcd
+.DS_Store
