@@ -530,6 +530,42 @@ results/SUMMARY.md
 
 ---
 
+## Critical-Path Analysis
+
+Post-route timing reports were inspected to determine why pipelining improved timing.
+
+### Baseline
+
+The baseline worst setup path traverses:
+
+input → multiplier → multiple adder/reduction stages → LUT → result register
+
+The seed-1 critical path reaches approximately **9.414 ns** data arrival time. The timing report shows the multiplier followed by several levels of carry-chain and reduction logic before reaching the output register.
+
+### Pipelined
+
+After adding pipeline registers, the dominant timing path changes significantly.
+
+For pipelined seed 1, **all 100 worst setup paths begin at external `a_bus` or `b_bus` inputs**, and none of the top 100 paths begins at an internal pipeline register.
+
+The worst path is approximately:
+
+input → routing → multiplier → routing → LUT → first pipeline register
+
+Representative delay components are:
+
+- External input delay: 0.500 ns
+- Routing into multiplier: 0.977 ns
+- Multiplier delay: 1.523 ns
+- Post-multiplier routing: 1.692 ns
+- LUT delay: 0.235 ns
+
+This shows that pipelining changed the physical timing bottleneck rather than simply shortening the original path.
+
+The baseline is limited by a multiplier followed by a deep reduction network. After pipelining, the reduction network disappears from the dominant timing paths and the bottleneck shifts to the input/multiplier pipeline stage, where routing delay is comparable to the multiplier delay.
+
+See [`docs/critical_path_analysis.md`](docs/critical_path_analysis.md) for the detailed timing-path analysis.
+
 ## Status
 
 **Complete.**
